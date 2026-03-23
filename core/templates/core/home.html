@@ -6,14 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CvSU Scholarship Portal - Unlock Your Future</title>
     <link rel="stylesheet" href="{% static 'core/css/home.css' %}">
-    <link rel="styleshee"  href="{% static 'logo/logo.png' %}">
 </head>
 <body>
     <nav class="navbar">
         <div class="navbar-container">
             <div class="navbar-brand">
-                <h2>CvSU Scholarship Portal</h2>
+                <a href="{% url 'home' %}" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+                    <img src="{% static 'logo/logo.png' %}" alt="CvSU Logo" style="height: 45px; width: auto; object-fit: contain;">
+                    <div class="brand-text">
+                        <h2 style="font-family: 'DM Serif Display', serif; font-size: 22px; color: #1b5e20; margin: 0; line-height: 1;">CvSU</h2>
+                        <span style="font-size: 11px; color: #d4af37; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: block;">Scholarship Portal</span>
+                    </div>
+                </a>
             </div>
+
             <div class="navbar-links">
                 <a href="#about" class="nav-link">About</a>
                 <a href="#features" class="nav-link">Features</a>
@@ -22,16 +28,6 @@
             </div>
         </div>
     </nav>
-
-    <div class="navbar-brand">
-    <a href="{% url 'home' %}" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
-        <img src="{% static 'logo/logo.png' %}" alt="CvSU Logo" style="height: 45px; width: auto; object-fit: contain;">
-        <div class="brand-text">
-            <h2 style="font-family: 'DM Serif Display', serif; font-size: 22px; color: #1b5e20; margin: 0; line-height: 1;">CvSU</h2>
-            <span style="font-size: 11px; color: #d4af37; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: block;">Scholarship Portal</span>
-        </div>
-    </a>
-</div>
 
     <section class="hero">
         <div class="hero-content">
