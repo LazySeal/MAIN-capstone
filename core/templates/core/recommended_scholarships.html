@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommended Scholarships - CvSU Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cvsu-dark-green: #1b5e20;
+            --cvsu-light-green: #2e7d32;
+            --cvsu-gold: #d4af37;
+            --soft-bg: #f5f7fa;
+            --white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #525252;
+            --border-light: #e0e0e0;
+            --shadow-md: 0 8px 24px rgba(27, 94, 32, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--soft-bg); color: var(--text-dark); line-height: 1.6; }
+
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: #ffffff; border-bottom: 3px solid var(--cvsu-dark-green);
+            padding: 12px 32px; z-index: 1000;
+        }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; }
+        .navbar-brand h2 { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--cvsu-dark-green); }
+
+        .dashboard-wrapper { display: flex; margin-top: 60px; min-height: calc(100vh - 60px); }
+        .sidebar {
+            width: 260px; background: white; border-right: 1px solid var(--border-light);
+            padding: 30px 0; position: fixed; left: 0; top: 60px; height: calc(100vh - 60px);
+        }
+        .sidebar-section { margin-bottom: 25px; padding: 0 25px; }
+        .sidebar-section h3 {
+            font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+        }
+        .sidebar-section h3::before { content: ''; width: 3px; height: 14px; background: var(--cvsu-gold); border-radius: 2px; }
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .menu-list a {
+            display: block; padding: 10px 14px; text-decoration: none; color: var(--text-light);
+            font-size: 14px; font-weight: 500; border-radius: 8px; transition: 0.2s;
+        }
+        .menu-list a:hover, .menu-list a.active { background: rgba(27, 94, 32, 0.05); color: var(--cvsu-dark-green); font-weight: 600; }
+
+        .main-content { flex: 1; margin-left: 260px; padding: 30px 40px; }
+        .page-header { margin-bottom: 30px; }
+        .page-title { font-family: 'DM Serif Display', serif; font-size: 34px; color: var(--cvsu-dark-green); }
+        
+        .gpa-card {
+            display: inline-flex; align-items: center; gap: 12px;
+            background: var(--white); padding: 10px 20px; border-radius: 12px;
+            border: 1px solid var(--border-light); margin-bottom: 25px;
+        }
+        .gpa-label { font-size: 12px; font-weight: 700; color: var(--text-light); text-transform: uppercase; }
+        .gpa-value { font-size: 18px; font-weight: 800; color: var(--cvsu-dark-green); }
+
+        .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 25px; }
+        
+        .rec-card {
+            background: white; border-radius: 20px; border: 1px solid var(--border-light);
+            overflow: hidden; display: flex; flex-direction: column; transition: 0.3s;
+            position: relative;
+        }
+        .rec-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+        
+        .match-tag {
+            position: absolute; top: 15px; right: 15px;
+            background: #f0fdf4; color: #16a34a; font-size: 11px;
+            font-weight: 700; padding: 4px 10px; border-radius: 20px;
+            border: 1px solid #bbf7d0;
+        }
+
+        .rec-body { padding: 30px; flex-grow: 1; }
+        .scholarship-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text-dark); margin-bottom: 12px; padding-right: 40px; }
+        .scholarship-desc { font-size: 14px; color: var(--text-light); margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .rec-meta { display: flex; gap: 15px; margin-bottom: 20px; padding: 15px; background: #f8fafc; border-radius: 12px; }
+        .meta-item { flex: 1; }
+        .meta-label { display: block; font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+        .meta-value { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+
+        .reason-box { margin-bottom: 25px; }
+        .reason-title { font-size: 12px; font-weight: 700; color: var(--cvsu-gold); margin-bottom: 8px; display: block; }
+        .reason-list { list-style: none; }
+        .reason-list li { font-size: 13px; color: var(--text-light); position: relative; padding-left: 18px; margin-bottom: 4px; }
+        .reason-list li::before { content: '✓'; position: absolute; left: 0; color: #16a34a; font-weight: 900; }
+
+        .btn-details {
+            display: block; width: 100%; padding: 15px; text-align: center;
+            background: var(--cvsu-dark-green); color: white; text-decoration: none;
+            font-weight: 700; font-size: 14px; transition: 0.3s;
+        }
+        .btn-details:hover { background: var(--cvsu-light-green); }
+
+        .empty-state {
+            grid-column: 1/-1; text-align: center; padding: 100px 40px;
+            background: white; border-radius: 20px; border: 2px dashed var(--border-light);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand"><h2>CvSU Scholarship Portal</h2></div>
+            <div style="font-size: 13px;">Signed in as <strong>{{ request.user.username }}</strong></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}" class="active">Recommended</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <a href="{% url 'dashboard' %}" style="font-size: 13px; color: var(--cvsu-dark-green); text-decoration: none; font-weight: 600;">Back to Dashboard</a>
+                <h1 class="page-title">Personalized Recommendations</h1>
+                <p style="color: var(--text-light);">Based on your academic performance and profile qualifications.</p>
+            </div>
+
+            <div class="gpa-card">
+                <span class="gpa-label">Current Academic GPA</span>
+                <span class="gpa-value">{{ profile.gpa }}</span>
+            </div>
+
+            <div class="rec-grid">
+                {% if recommendations %}
+                    {% for item in recommendations %}
+                    <div class="rec-card">
+                        <span class="match-tag">Profile Match</span>
+                        <div class="rec-body">
+                            <h2 class="scholarship-title">{{ item.scholarship.title }}</h2>
+                            <p class="scholarship-desc">{{ item.scholarship.description }}</p>
+
+                            <div class="rec-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Min. GPA</span>
+                                    <span class="meta-value">{{ item.scholarship.min_gpa }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">Deadline</span>
+                                    <span class="meta-value">{{ item.scholarship.deadline|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="reason-box">
+                                <span class="reason-title">Match Highlights</span>
+                                <ul class="reason-list">
+                                    {% for reason in item.reasons %}
+                                        <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                        <a href="{% url 'scholarship_detail' item.scholarship.id %}" class="btn-details">
+                            View Details & Apply
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p style="font-size: 18px; font-weight: 600; color: var(--text-dark);">No specific matches found.</p>
+                        <p style="color: var(--text-light); margin-top: 8px;">Try updating your profile or checking the general scholarship list.</p>
+                        <a href="{% url 'scholarship_list' %}" style="color: var(--cvsu-dark-green); font-weight: 700; text-decoration: none; display: inline-block; margin-top: 15px;">Browse all scholarships →</a>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

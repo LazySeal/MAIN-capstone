@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - CvSU Scholarship Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cvsu-dark-green: #1b5e20;
+            --cvsu-light-green: #2e7d32;
+            --cvsu-gold: #d4af37;
+            --soft-bg: #f5f7fa;
+            --white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #525252;
+            --border-light: #e0e0e0;
+            --unread-bg: #f0fdf4;
+            --shadow-sm: 0 2px 8px rgba(27, 94, 32, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--soft-bg); color: var(--text-dark); line-height: 1.6; }
+
+        /* Navbar */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: #ffffff; border-bottom: 3px solid var(--cvsu-dark-green);
+            padding: 12px 32px; z-index: 1000;
+        }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; }
+        .navbar-brand h2 { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--cvsu-dark-green); }
+
+        /* Layout */
+        .dashboard-wrapper { display: flex; margin-top: 60px; min-height: calc(100vh - 60px); }
+
+        .sidebar {
+            width: 260px; background: white; border-right: 1px solid var(--border-light);
+            padding: 30px 0; position: fixed; left: 0; top: 60px; height: calc(100vh - 60px);
+        }
+
+        .sidebar-section { margin-bottom: 25px; padding: 0 25px; }
+        .sidebar-section h3 {
+            font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+        }
+        .sidebar-section h3::before { content: ''; width: 3px; height: 14px; background: var(--cvsu-gold); border-radius: 2px; }
+
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .menu-list a {
+            display: block; padding: 10px 14px; text-decoration: none; color: var(--text-light);
+            font-size: 14px; font-weight: 500; border-radius: 8px; transition: 0.2s;
+        }
+        .menu-list a:hover, .menu-list a.active { background: rgba(27, 94, 32, 0.05); color: var(--cvsu-dark-green); font-weight: 600; }
+
+        /* Main Content */
+        .main-content { flex: 1; margin-left: 260px; padding: 30px 40px; }
+        .breadcrumb { font-size: 13px; color: var(--cvsu-dark-green); font-weight: 600; text-decoration: none; margin-bottom: 20px; display: block; }
+        .page-title { font-family: 'DM Serif Display', serif; font-size: 34px; color: var(--cvsu-dark-green); margin-bottom: 30px; }
+
+        /* Notification List */
+        .notification-list { display: flex; flex-direction: column; gap: 12px; }
+
+        .notification-item {
+            background: white; border-radius: 12px; padding: 20px;
+            border: 1px solid var(--border-light); display: flex; gap: 15px;
+            transition: 0.3s; position: relative;
+        }
+        .notification-item.unread { background: var(--unread-bg); border-left: 4px solid var(--cvsu-dark-green); }
+        .notification-item:hover { transform: translateX(5px); box-shadow: var(--shadow-sm); }
+
+        .notif-icon {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: white; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; border: 1px solid var(--border-light);
+        }
+
+        .notif-content { flex-grow: 1; }
+        .notif-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+        .notif-title { font-weight: 700; color: var(--text-dark); font-size: 16px; }
+        .notif-time { font-size: 12px; color: var(--text-light); }
+
+        .notif-msg { font-size: 14px; color: var(--text-light); margin-bottom: 12px; }
+
+        .mark-read-btn {
+            background: transparent; border: 1px solid var(--cvsu-dark-green);
+            color: var(--cvsu-dark-green); padding: 5px 12px; border-radius: 6px;
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .mark-read-btn:hover { background: var(--cvsu-dark-green); color: white; }
+
+        .unread-dot {
+            width: 8px; height: 8px; background: #ef4444; border-radius: 50%;
+            display: inline-block; margin-right: 5px;
+        }
+
+        .empty-state {
+            text-align: center; padding: 80px; background: white; border-radius: 16px;
+            border: 2px dashed var(--border-light); color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand"><h2>CvSU Scholarship Portal</h2></div>
+            <div style="font-size: 13px;">Welcome, <strong>{{ request.user.username }}</strong></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}" class="active">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <a href="{% url 'dashboard' %}" class="breadcrumb">Back to Dashboard</a>
+            <h1 class="page-title">Notifications</h1>
+
+            <div class="notification-list">
+                {% if notifications %}
+                    {% for notification in notifications %}
+                    <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+                        <div class="notif-icon">
+                            {% if not notification.is_read %}
+                                🔔
+                            {% else %}
+                                
+                            {% endif %}
+                        </div>
+                        <div class="notif-content">
+                            <div class="notif-header">
+                                <h2 class="notif-title">
+                                    {% if not notification.is_read %}<span class="unread-dot"></span>{% endif %}
+                                    {{ notification.title }}
+                                </h2>
+                                <span class="notif-time">{{ notification.created_at|date:"M d, Y • h:i A" }}</span>
+                            </div>
+                            <p class="notif-msg">{{ notification.message }}</p>
+                            
+                            {% if not notification.is_read %}
+                            <form method="post" action="{% url 'mark_notification_as_read' notification.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="mark-read-btn">Mark as read</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>There are no new notifications at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

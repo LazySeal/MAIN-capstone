@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Documents - CvSU Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cvsu-dark-green: #1b5e20;
+            --cvsu-light-green: #2e7d32;
+            --cvsu-gold: #61d345;
+            --soft-bg: #f5f7fa;
+            --white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #525252;
+            --border-light: #e0e0e0;
+            --shadow-sm: 0 2px 8px rgba(27, 94, 32, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--soft-bg); color: var(--text-dark); line-height: 1.6; }
+
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: #ffffff; border-bottom: 3px solid var(--cvsu-dark-green);
+            padding: 12px 32px; z-index: 1000;
+        }
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; }
+        .navbar-brand .logo-link { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .nav-logo { height: 45px; width: auto; object-fit: contain; }
+
+        .dashboard-wrapper { display: flex; margin-top: 60px; min-height: calc(100vh - 60px); }
+        .sidebar {
+            width: 260px; background: white; border-right: 1px solid var(--border-light);
+            padding: 30px 0; position: fixed; left: 0; top: 60px; height: calc(100vh - 60px);
+        }
+        .sidebar-section { margin-bottom: 25px; padding: 0 25px; }
+        .sidebar-section h3 {
+            font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+        }
+        .sidebar-section h3::before { content: ''; width: 3px; height: 14px; background: var(--cvsu-gold); border-radius: 2px; }
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .menu-list a {
+            display: block; padding: 10px 14px; text-decoration: none; color: var(--text-light);
+            font-size: 14px; font-weight: 500; border-radius: 8px; transition: 0.2s;
+        }
+        .menu-list a:hover, .menu-list a.active { background: rgba(27, 94, 32, 0.05); color: var(--cvsu-dark-green); font-weight: 600; }
+
+        .main-content { flex: 1; margin-left: 260px; padding: 30px 40px; }
+        .page-header { margin-bottom: 30px; }
+        .page-title { font-family: 'DM Serif Display', serif; font-size: 34px; color: var(--cvsu-dark-green); margin-bottom: 10px; }
+
+        .info-banner {
+            background: white; padding: 20px 25px; border-radius: 12px;
+            border: 1px solid var(--border-light); margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .status-pill {
+            padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+            text-transform: uppercase; background: #f1f5f9; color: #475569;
+        }
+
+        .document-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .document-card {
+            background: white; border-radius: 12px; border: 1px solid var(--border-light);
+            padding: 20px; display: flex; align-items: center; gap: 15px; transition: 0.3s;
+        }
+        .document-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+        
+        .file-icon {
+            width: 50px; height: 50px; background: #f8fafc; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
+        }
+
+        .file-info { flex-grow: 1; overflow: hidden; }
+        .requirement-name { display: block; font-weight: 700; color: var(--text-dark); font-size: 14px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .btn-view {
+            font-size: 13px; color: var(--cvsu-dark-green); text-decoration: none;
+            font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-view:hover { text-decoration: underline; }
+
+        .empty-state { text-align: center; padding: 60px; background: white; border-radius: 16px; border: 2px dashed var(--border-light); color: var(--text-light); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="{% url 'home' %}" class="logo-link">
+                    <img src="{% static 'logo/logo.png' %}" alt="CvSU Logo" class="nav-logo">
+                    <div class="brand-text">
+                        <h2 style="font-family: 'DM Serif Display', serif; font-size: 22px; color: #1b5e20; margin: 0; line-height: 1;">CvSU</h2>
+                        <span style="font-size: 11px; color: #d4af37; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: block;">Scholarship Portal</span>
+                    </div>
+                </a>
+            </div>
+            <div style="font-size: 13px;">Logged in as <strong>{{ request.user.username }}</strong></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}" class="active">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <a href="{% url 'my_applications' %}" style="font-size: 13px; color: var(--cvsu-dark-green); text-decoration: none; font-weight: 600;">← Back to My Applications</a>
+                <h1 class="page-title">Application Documents</h1>
+            </div>
+
+            <div class="info-banner">
+                <div>
+                    <span style="font-size: 12px; color: var(--text-light); font-weight: 600; text-transform: uppercase;">Scholarship Program</span>
+                    <h2 style="font-size: 20px; color: var(--text-dark);">{{ application.scholarship.title }}</h2>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 12px; color: var(--text-light); font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 4px;">Status</span>
+                    <span class="status-pill">{{ application.status }}</span>
+                </div>
+            </div>
+
+            <div class="document-grid">
+                {% if documents %}
+                    {% for document in documents %}
+                    <div class="document-card">
+                        <div class="file-icon">📄</div>
+                        <div class="file-info">
+                            <span class="requirement-name">{{ document.requirement.name }}</span>
+                            <a href="{{ document.file.url }}" target="_blank" class="btn-view">View Document →</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>No documents have been uploaded for this application yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CvSU Scholarship Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cvsu-dark-green: #1b5e20;
+            --cvsu-light-green: #2e7d32;
+            --cvsu-gold: #d4af37;
+            --cvsu-white: #ffffff;
+            --soft-bg: #f5f7fa;
+            --white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #525252;
+            --border-light: #e0e0e0;
+            --error-red: #dc2626;
+            --warning-yellow: #f59e0b;
+            --shadow-sm: 0 2px 8px rgba(27, 94, 32, 0.08);
+            --shadow-md: 0 8px 24px rgba(27, 94, 32, 0.12);
+            --shadow-lg: 0 16px 48px rgba(27, 94, 32, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--soft-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(27, 94, 32, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--cvsu-dark-green);
+            padding: 16px 32px;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cvsu-dark-green), var(--cvsu-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-menu { display: flex; align-items: center; gap: 24px; }
+        .welcome-text { font-size: 13px; color: var(--text-light); font-weight: 500; }
+
+        .logout-btn {
+            padding: 9px 18px;
+            background: transparent;
+            border: 1px solid var(--cvsu-dark-green);
+            color: var(--cvsu-dark-green);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+        .logout-btn:hover { background: var(--cvsu-dark-green); color: white; }
+
+        /* ── Layout ── */
+        .dashboard-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            margin-top: 72px;
+            min-height: calc(100vh - 72px);
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--border-light);
+            padding: 28px 0;
+            overflow-y: auto;
+            position: fixed;
+            left: 0; top: 72px;
+            height: calc(100vh - 72px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(27,94,32,0.2); border-radius: 3px; }
+        .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(27,94,32,0.3); }
+
+        .sidebar-section { margin-bottom: 28px; padding: 0 20px; }
+
+        .sidebar-section h3 {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-section h3::before {
+            content: '';
+            display: inline-block;
+            width: 3px; height: 14px;
+            background: linear-gradient(180deg, var(--cvsu-dark-green), var(--cvsu-gold));
+            border-radius: 2px;
+        }
+
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+
+        .menu-list a {
+            display: block;
+            padding: 10px 14px;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-list a:hover {
+            background: linear-gradient(135deg, rgba(27,94,32,0.08), rgba(212,175,55,0.08));
+            color: var(--cvsu-dark-green);
+            transform: translateX(4px);
+        }
+
+        .admin-section h3 { color: var(--warning-yellow); }
+        .admin-section h3::before { background: linear-gradient(180deg, var(--warning-yellow), #d97706); }
+
+        /* ── Main Content ── */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 28px 32px;
+            overflow-y: auto;
+            max-width: calc(100% - 280px);
+        }
+
+        /* ── Alerts ── */
+        .alerts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+            animation: slideInDown 0.6s ease-out;
+        }
+
+        .alert {
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: rgba(27,94,32,0.1);
+            border-left-color: var(--cvsu-dark-green);
+            color: var(--cvsu-dark-green);
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-left-color: var(--warning-yellow);
+            color: #92400e;
+        }
+
+        /* ── Dashboard Header ── */
+        .dashboard-header {
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .dashboard-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cvsu-dark-green), var(--cvsu-light-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .date-time {
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .card:hover { box-shadow: var(--shadow-md); }
+
+        .card-header {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-header h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px; height: 24px;
+            background: linear-gradient(180deg, var(--cvsu-dark-green), var(--cvsu-gold));
+            border-radius: 2px;
+        }
+
+        /* ── Profile Header ── */
+        .profile-header {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+
+        .profile-banner {
+            height: 140px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-banner-gradient {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--cvsu-dark-green), var(--cvsu-light-green), var(--cvsu-gold));
+            opacity: 0.9;
+        }
+
+        .edit-profile-btn {
+            position: absolute;
+            top: 12px; right: 12px;
+            padding: 9px 18px;
+            background: rgba(255,255,255,0.95);
+            border: 1px solid var(--border-light);
+            color: var(--cvsu-dark-green);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .edit-profile-btn:hover {
+            background: var(--cvsu-dark-green);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .profile-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            padding: 0 28px 28px 28px;
+            position: relative;
+            margin-top: -50px;
+        }
+
+        .profile-avatar {
+            flex-shrink: 0;
+            z-index: 10;
+            position: relative;
+        }
+
+        .avatar-circle {
+            width: 120px; height: 120px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--cvsu-dark-green), var(--cvsu-gold));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 700;
+            color: white;
+            box-shadow: var(--shadow-md);
+            border: 4px solid white;
+        }
+
+        .avatar-image {
+            width: 120px; height: 120px;
+            border-radius: 16px;
+            object-fit: cover;
+            box-shadow: var(--shadow-md);
+            border: 4px solid white;
+            display: block;
+        }
+
+        /* ── FIX: Upload button always visible and clickable ── */
+        .avatar-upload {
+            position: absolute;
+            bottom: -6px; right: -6px;
+            width: 36px; height: 36px;
+            background: var(--cvsu-dark-green);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            border: 3px solid white;
+            z-index: 20;
+            user-select: none;
+        }
+
+        .avatar-upload:hover {
+            background: var(--cvsu-gold);
+            transform: scale(1.1);
+        }
+
+        /* Upload progress overlay */
+        .upload-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(27,94,32,0.7);
+            border-radius: 16px;
+            border: 4px solid white;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 15;
+        }
+
+        .upload-overlay.visible { display: flex; }
+
+        .profile-info {
+            flex: 1;
+            padding-top: 56px;
+        }
+
+        .profile-info h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .student-id {
+            font-size: 13px;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .course-info {
+            font-size: 14px;
+            color: var(--cvsu-dark-green);
+            font-weight: 600;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            padding-top: 56px;
+        }
+
+        .stat-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--cvsu-light-green);
+            font-family: 'DM Serif Display', serif;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* ── Modal ── */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 560px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            animation: slideInUp 0.4s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content::-webkit-scrollbar { width: 6px; }
+        .modal-content::-webkit-scrollbar-track { background: transparent; }
+        .modal-content::-webkit-scrollbar-thumb { background: rgba(27,94,32,0.2); border-radius: 3px; }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .modal-header h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px; height: 22px;
+            background: linear-gradient(180deg, var(--cvsu-dark-green), var(--cvsu-gold));
+            border-radius: 2px;
+        }
+
+        .modal-close {
+            background: var(--soft-bg);
+            border: 1px solid var(--border-light);
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #fee2e2;
+            border-color: var(--error-red);
+            color: var(--error-red);
+            transform: rotate(90deg);
+        }
+
+        /* ── FIX: Edit form layout ── */
+        .edit-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .form-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-section-label:first-child { margin-top: 0; }
+
+        .form-section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-light);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .form-row.single { grid-template-columns: 1fr; }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .form-field input {
+            padding: 11px 14px;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 13px;
+            color: var(--text-dark);
+            background: var(--soft-bg);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .form-field input:focus {
+            outline: none;
+            border-color: var(--cvsu-dark-green);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(27,94,32,0.1);
+        }
+
+        .form-field input::placeholder { color: #bbb; }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border-light);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px 16px;
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--text-light);
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-cancel:hover { background: var(--soft-bg); color: var(--text-dark); }
+
+        .btn-save {
+            flex: 2;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, var(--cvsu-dark-green), var(--cvsu-gold));
+            border: none;
+            color: white;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-save:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        /* ── Profile Grid ── */
+        .profile-grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .profile-details { display: flex; flex-direction: column; gap: 12px; }
+
+        .detail-row {
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(27,94,32,0.03), rgba(212,175,55,0.03));
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .detail-row:hover {
+            background: linear-gradient(135deg, rgba(27,94,32,0.06), rgba(212,175,55,0.06));
+            border-color: var(--cvsu-gold);
+        }
+
+        .detail-row label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .detail-row p { font-size: 14px; color: var(--text-dark); font-weight: 600; }
+
+        /* ── Quick Access ── */
+        .quick-access {
+            margin-top: 32px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .quick-access h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quick-access h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px; height: 28px;
+            background: linear-gradient(180deg, var(--cvsu-dark-green), var(--cvsu-gold));
+            border-radius: 2px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .quick-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-decoration: none;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .quick-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--cvsu-dark-green), var(--cvsu-gold));
+        }
+
+        .quick-card:nth-child(2)::before { background: linear-gradient(90deg, var(--cvsu-light-green), var(--cvsu-gold)); }
+        .quick-card:nth-child(3)::before { background: linear-gradient(90deg, var(--cvsu-gold), var(--cvsu-light-green)); }
+        .quick-card:nth-child(4)::before { background: linear-gradient(90deg, var(--warning-yellow), var(--cvsu-dark-green)); }
+
+        .quick-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: var(--cvsu-gold); }
+        .quick-card h3 { font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+        .quick-card p { font-size: 13px; color: var(--text-light); }
+        .quick-card:nth-child(1) h3 { color: var(--cvsu-dark-green); }
+        .quick-card:nth-child(2) h3 { color: var(--cvsu-light-green); }
+        .quick-card:nth-child(3) h3 { color: var(--cvsu-gold); }
+        .quick-card:nth-child(4) h3 { color: var(--warning-yellow); }
+
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            top: 90px; right: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+            z-index: 3000;
+            min-width: 260px;
+            max-width: 360px;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, var(--cvsu-dark-green), var(--cvsu-light-green));
+            border-left: 4px solid var(--cvsu-gold);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #b91c1c, var(--error-red));
+            border-left: 4px solid #fca5a5;
+        }
+
+        .toast.warning {
+            background: linear-gradient(135deg, #d97706, var(--warning-yellow));
+            border-left: 4px solid #fef3c7;
+        }
+
+        .toast-icon { font-size: 18px; flex-shrink: 0; }
+        .toast-body { display: flex; flex-direction: column; gap: 1px; }
+        .toast-title { font-size: 13px; font-weight: 700; }
+        .toast-msg { font-size: 11px; font-weight: 500; opacity: 0.88; }
+
+        .toast-close {
+            margin-left: auto;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 22px; height: 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .toast-close:hover { background: rgba(255,255,255,0.35); }
+
+        /* ── Animations ── */
+        @keyframes slideInDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes slideInUp   { from { opacity:0; transform:translateY(20px);  } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeInUp    { from { opacity:0; transform:translateY(10px);  } to { opacity:1; transform:translateY(0); } }
+        @keyframes fadeIn      { from { opacity:0; } to { opacity:1; } }
+        @keyframes spin        { to   { transform: rotate(360deg); } }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .sidebar { width: 240px; }
+            .main-content { margin-left: 240px; max-width: calc(100% - 240px); }
+            .dashboard-header h1 { font-size: 28px; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 12px 16px; }
+            .welcome-text { display: none; }
+            .sidebar { width: 220px; padding: 20px 0; }
+            .main-content { margin-left: 220px; max-width: calc(100% - 220px); padding: 20px 16px; }
+            .dashboard-header h1 { font-size: 24px; }
+            .card { padding: 20px; }
+            .profile-main { flex-wrap: wrap; }
+            .profile-stats { padding-top: 0; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar { width: 180px; }
+            .main-content { margin-left: 180px; max-width: calc(100% - 180px); }
+            .sidebar-section h3 { font-size: 10px; }
+            .menu-list a { padding: 8px 12px; font-size: 12px; }
+            .card { padding: 16px; }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toast-icon"></span>
+        <div class="toast-body">
+            <span class="toast-title" id="toast-title"></span>
+            <span class="toast-msg" id="toast-msg"></span>
+        </div>
+        <button class="toast-close" onclick="hideToast()">✕</button>
+    </div>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <span class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            {% if profile %}
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <div class="sidebar-section admin-section">
+                <h3>Admin Panel</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'admin_applications' %}">Review Applications</a></li>
+                    <li><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+                    <li><a href="{% url 'admin_messages' %}">Review Messages</a></li>
+                    <li><a href="{% url 'admin_announcements' %}">Manage Announcements</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+        <div class="main-content">
+
+            {# Django messages are now shown as toast notifications #}
+
+            <div class="dashboard-header">
+                <h1>Dashboard</h1>
+                <p class="date-time" id="current-date"></p>
+            </div>
+
+            {% if profile %}
+            <section class="profile-header">
+                <div class="profile-banner">
+                    <div class="profile-banner-gradient"></div>
+                    <button class="edit-profile-btn" onclick="openEditModal()">Edit Profile</button>
+                </div>
+                <div class="profile-main">
+                    <div class="profile-avatar">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" class="avatar-image" id="avatar-img">
+                        {% else %}
+                            <div class="avatar-circle" id="avatar-initials">{{ request.user.username|first|upper }}</div>
+                        {% endif %}
+                        <div class="upload-overlay" id="upload-overlay"></div>
+                        <label class="avatar-upload" for="profile-pic-input" title="Change profile picture">📷</label>
+                        <input type="file" id="profile-pic-input" accept="image/jpeg,image/png,image/gif,image/webp" style="display:none;">
+                    </div>
+                    <div class="profile-info">
+                        <h1>{{ request.user.get_full_name|default:request.user.username }}</h1>
+                        <p class="student-id">Student ID: {{ profile.student_number }}</p>
+                        <p class="course-info">{{ profile.course }} • Year {{ profile.year_level }}</p>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-value">{{ profile.gpa }}</span>
+                            <span class="stat-label">GPA</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div class="profile-grid-2col">
+                <section class="card">
+                    <div class="card-header"><h2>Academic Information</h2></div>
+                    <div class="profile-details">
+                        <div class="detail-row"><label>Course</label><p>{{ profile.course }}</p></div>
+                        <div class="detail-row"><label>Year Level</label><p>{{ profile.year_level }}</p></div>
+                        <div class="detail-row"><label>Student Number</label><p>{{ profile.student_number }}</p></div>
+                        <div class="detail-row"><label>GPA</label><p>{{ profile.gpa }}</p></div>
+                    </div>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Contact Information</h2></div>
+                    <div class="profile-details">
+                        <div class="detail-row"><label>Email</label><p>{{ request.user.email }}</p></div>
+                        <div class="detail-row"><label>Phone Number</label><p>{{ profile.contact_number }}</p></div>
+                        <div class="detail-row"><label>Address</label><p>{{ profile.address }}</p></div>
+                    </div>
+                </section>
+            </div>
+            <div id="editModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Edit Profile</h2>
+                        <button class="modal-close" onclick="closeEditModal()" title="Close">&times;</button>
+                    </div>
+                    <form method="POST" action="{% url 'edit_profile' %}" class="edit-form">
+                        {% csrf_token %}
+
+                        <span class="form-section-label">Personal Information</span>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label>First Name</label>
+                                <input type="text" name="first_name" value="{{ request.user.first_name }}" placeholder="First name" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Last Name</label>
+                                <input type="text" name="last_name" value="{{ request.user.last_name }}" placeholder="Last name" required>
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="form-field">
+                                <label>Email</label>
+                                <input type="email" name="email" value="{{ request.user.email }}" placeholder="Email address" required>
+                            </div>
+                        </div>
+
+                        <span class="form-section-label">Academic Information</span>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label>Course</label>
+                                <input type="text" name="course" value="{{ profile.course }}" placeholder="e.g. BSCS" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Year Level</label>
+                                <input type="number" name="year_level" value="{{ profile.year_level }}" placeholder="e.g. 3" min="1" max="6" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label>Student Number</label>
+                                <input type="text" name="student_number" value="{{ profile.student_number }}" placeholder="e.g. 2021-00001" required>
+                            </div>
+                            <div class="form-field">
+                                <label>GPA</label>
+                                <input type="number" name="gpa" value="{{ profile.gpa }}" placeholder="e.g. 1.75" step="0.01" min="1" max="5" required>
+                            </div>
+                        </div>
+
+                        <span class="form-section-label">Contact Information</span>
+                        <div class="form-row single">
+                            <div class="form-field">
+                                <label>Phone Number</label>
+                                <input type="tel" name="contact_number" value="{{ profile.contact_number }}" placeholder="e.g. 09XX XXX XXXX" required>
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="form-field">
+                                <label>Address</label>
+                                <input type="text" name="address" value="{{ profile.address }}" placeholder="Complete address" required>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                            <button type="submit" class="btn-save">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% else %}
+            <section class="card">
+                <div class="alert alert-warning">
+                    No student profile is linked to this account. Please contact support.
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="quick-access">
+                <h2>Quick Access</h2>
+                <div class="card-grid">
+                    <a href="{% url 'scholarship_list' %}" class="quick-card">
+                        <h3>Scholarships</h3>
+                        <p>View available opportunities</p>
+                    </a>
+                    <a href="{% url 'announcements_list' %}" class="quick-card">
+                        <h3>Announcements</h3>
+                        <p>Latest updates and news</p>
+                    </a>
+                    {% if profile %}
+                    <a href="{% url 'my_applications' %}" class="quick-card">
+                        <h3>Applications</h3>
+                        <p>Track your progress</p>
+                    </a>
+                    <a href="{% url 'recommended_scholarships' %}" class="quick-card">
+                        <h3>Recommended</h3>
+                        <p>Curated for you</p>
+                    </a>
+                    {% endif %}
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('current-date').textContent =
+            new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+        function openEditModal() {
+            document.getElementById('editModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        window.addEventListener('click', e => {
+            const modal = document.getElementById('editModal');
+            if (e.target === modal) closeEditModal();
+        });
+
+        let toastTimer;
+        const TOAST_CONFIG = {
+            success: { icon: '✅', title: 'Success' },
+            error:   { icon: '❌', title: 'Error' },
+            warning: { icon: '⚠️', title: 'Warning' },
+        };
+
+        function showToast(message, type = 'success', title = '') {
+            const toast = document.getElementById('toast');
+            const cfg = TOAST_CONFIG[type] || TOAST_CONFIG.success;
+            document.getElementById('toast-icon').textContent  = cfg.icon;
+            document.getElementById('toast-title').textContent = title || cfg.title;
+            document.getElementById('toast-msg').textContent   = message;
+            toast.className = `toast ${type} show`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast').className = 'toast';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+
+            showToast("{{ message }}", "success", "Profile Updated");
+           
+        });
+
+        function getCsrfToken() {
+            return document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+        }
+
+        document.getElementById('profile-pic-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                showToast('Only JPEG, PNG, GIF, and WebP images are allowed.', 'error');
+                this.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Image must be less than 5MB.', 'error');
+                this.value = '';
+                return;
+            }
+
+            document.getElementById('upload-overlay').classList.add('visible');
+
+            const formData = new FormData();
+            formData.append('profile_picture', file);
+            formData.append('csrfmiddlewaretoken', getCsrfToken());
+
+            fetch('{% url "upload_profile_picture" %}', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': getCsrfToken() }
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('upload-overlay').classList.remove('visible');
+                if (data.success) {
+                    showToast('Profile picture updated!', 'success');
+                    const avatarArea = document.querySelector('.profile-avatar');
+                    const existing = avatarArea.querySelector('.avatar-image, .avatar-circle');
+                    if (existing) existing.remove();
+                    const img = document.createElement('img');
+                    img.src = data.image_url + '?t=' + Date.now();
+                    img.alt = 'Profile Picture';
+                    img.className = 'avatar-image';
+                    avatarArea.insertBefore(img, avatarArea.firstChild);
+                } else {
+                    showToast(data.message || 'Upload failed.', 'error');
+                }
+                this.value = '';
+            })
+            .catch(() => {
+                document.getElementById('upload-overlay').classList.remove('visible');
+                showToast('Network error. Please try again.', 'error');
+                this.value = '';
+            });
+        });
+    </script>
+</body>
+</html>
