@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarships - CvSU Scholarship Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/scholarship_list.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <span class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            {% if not request.user.is_staff %}
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <div class="sidebar-section admin-section">
+                <h3>Admin Panel</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'admin_scholarships' %}">Manage Scholarships</a></li>
+                    <li><a href="{% url 'admin_applications' %}">Review Applications</a></li>
+                    <li><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+                    <li><a href="{% url 'admin_messages' %}">Review Messages</a></li>
+                    <li><a href="{% url 'admin_announcements' %}">Manage Announcements</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+
+        <div class="main-content">
+            <a href="{% url 'dashboard' %}" class="back-btn">Back to Dashboard</a>
+
+            <div class="page-header">
+                <h1>Available Scholarships</h1>
+            </div>
+
+            <div class="filter-card">
+                <form method="get" class="filter-form">
+                    <div class="form-group">
+                        <label for="keyword">Search Title</label>
+                        <input 
+                            type="text" 
+                            id="keyword" 
+                            name="keyword" 
+                            value="{{ keyword }}"
+                            placeholder="Enter scholarship name..."
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="open" {% if status == 'open' %}selected{% endif %}>Open</option>
+                            <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn-filter">Search</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="stats-bar">
+                <p>Total Scholarships</p>
+                <span class="badge">{{ scholarships|length }}</span>
+            </div>
+
+            <div class="scholarships-grid">
+                {% for scholarship in scholarships %}
+                    <article class="scholarship-card">
+                        <div class="scholarship-header">
+                            <h2>{{ scholarship.title }}</h2>
+                            <span class="status-badge {% if scholarship.is_open %}open{% else %}closed{% endif %}">
+                                {% if scholarship.is_open %}Open{% else %}Closed{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="scholarship-details">
+                            <div class="detail-item">
+                                <strong>Min GPA</strong>
+                                <span>{{ scholarship.min_gpa }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Deadline</strong>
+                                <span>{{ scholarship.deadline }}</span>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'scholarship_detail' scholarship.id %}" class="view-details-btn">
+                            View Full Details
+                        </a>
+                    </article>
+                {% empty %}
+                    <div class="empty-state">
+                        <h3>No Scholarships Found</h3>
+                        <p>No scholarships matched your filter. Try adjusting your search criteria or status filter.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

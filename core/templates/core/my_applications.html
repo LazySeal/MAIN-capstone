@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications - CvSU Scholarship Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/my_applications.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand"><h2>CvSU Scholarship Portal</h2></div>
+            <div class="user-nav">
+                <span>Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}" class="active">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <a href="{% url 'dashboard' %}" class="breadcrumb">Back to Dashboard</a>
+
+            <h1 class="page-title">My Scholarship Applications</h1>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="stats-bar">
+                <strong>Total Submitted Applications</strong>
+                <div class="stats-count">{{ applications|length }}</div>
+            </div>
+
+            <div class="app-grid">
+                {% if applications %}
+                    {% for application in applications %}
+                    <div class="app-card">
+                        <div class="card-body">
+                            <div class="card-header-flex">
+                                <h2 class="scholarship-name">{{ application.scholarship.title }}</h2>
+                                <span class="status-pill {% if application.status == 'Approved' or application.status == 'Complete' %}status-open{% else %}status-pending{% endif %}">
+                                    {{ application.status }}
+                                </span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label">Uploaded Docs</span>
+                                <span class="info-value">{{ application.uploaded_requirements_count }} / {{ application.total_requirements }}</span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label">Submission Date</span>
+                                <span class="info-value">{{ application.applied_at|date:"M d, Y" }}</span>
+                            </div>
+
+                            {% if application.missing_requirements %}
+                            <div style="margin-top: 15px; padding: 10px; background: #fff1f2; border-radius: 8px; font-size: 12px; color: #be123c;">
+                                <strong>Missing Requirements:</strong><br>
+                                {% for req in application.missing_requirements %}
+                                    • {{ req.name }}{% if not forloop.last %}<br>{% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'upload_documents' application.id %}" class="btn-action">
+                            {% if application.is_complete %}
+                                Manage Documents
+                            {% else %}
+                                Upload Requirements
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'scholarship_detail' application.scholarship.id %}" class="btn-action btn-secondary">
+                            View Full Details
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="grid-column: 1/-1; text-align: center; padding: 100px 50px; background: white; border-radius: 20px; border: 2px dashed var(--border-light);">
+                        <p style="color: var(--text-light); font-size: 16px;">You haven't submitted any application yet.</p>
+                        <a href="{% url 'scholarship_list' %}" style="color: var(--cvsu-dark-green); font-weight: 700; text-decoration: none; margin-top: 10px; display: inline-block;">browse scholarships</a>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

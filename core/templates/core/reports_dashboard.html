@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Dashboard - CvSU Scholarship Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/reports_dashboard.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <span class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            {% if not request.user.is_staff %}
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <div class="sidebar-section admin-section">
+                <h3>Admin Panel</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'admin_scholarships' %}">Manage Scholarships</a></li>
+                    <li><a href="{% url 'admin_applications' %}">Review Applications</a></li>
+                    <li><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+                    <li><a href="{% url 'admin_messages' %}">Review Messages</a></li>
+                    <li><a href="{% url 'admin_announcements' %}">Manage Announcements</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+
+        <div class="main-content">
+            <a href="{% url 'dashboard' %}" class="back-btn">Back to Dashboard</a>
+
+            <div class="page-header">
+                <h1>Reports Dashboard</h1>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="stats-grid">
+                <div class="stat-card total">
+                    <div class="stat-label">Total</div>
+                    <div class="stat-value">{{ total_applications }}</div>
+                </div>
+                <div class="stat-card pending">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value">{{ pending_count }}</div>
+                </div>
+                <div class="stat-card approved">
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-value">{{ approved_count }}</div>
+                </div>
+                <div class="stat-card rejected">
+                    <div class="stat-label">Rejected</div>
+                    <div class="stat-value">{{ rejected_count }}</div>
+                </div>
+                <div class="stat-card claimed">
+                    <div class="stat-label">Claimed</div>
+                    <div class="stat-value">{{ claimed_count }}</div>
+                </div>
+                <div class="stat-card complete">
+                    <div class="stat-label">Complete Docs</div>
+                    <div class="stat-value">{{ complete_count }}</div>
+                </div>
+                <div class="stat-card incomplete">
+                    <div class="stat-label">Incomplete Docs</div>
+                    <div class="stat-value">{{ incomplete_count }}</div>
+                </div>
+            </div>
+
+            <div class="export-card">
+                <div class="export-card-header">
+                    <h2>Export Filtered CSV</h2>
+                </div>
+                <form method="get" action="{% url 'export_applications_csv' %}" class="export-form">
+                    <div class="form-group">
+                        <label for="search">Search Student</label>
+                        <input type="text" id="search" name="search" placeholder="Username or student number">
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Claimed">Claimed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scholarship">Scholarship</label>
+                        <select id="scholarship" name="scholarship">
+                            <option value="">All Scholarships</option>
+                            {% for scholarship in scholarships %}
+                            <option value="{{ scholarship.id }}">{{ scholarship.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="completeness">Documents</label>
+                        <select id="completeness" name="completeness">
+                            <option value="">All</option>
+                            <option value="complete">Complete</option>
+                            <option value="incomplete">Incomplete</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="download-btn">Download CSV</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

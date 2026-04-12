@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - CvSU Scholarship Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/register.css' %}">
+</head>
+<body>
+    <div class="navbar">
+        <a href="{% url 'home' %}" class="home-link">Back</a>
+    </div>
+
+    <div class="register-container">
+        <div class="register-box">
+            <div class="register-header">
+                <div class="logo">
+                </div>
+                <p class="subtitle">Create Account</p>
+                <h1>Student Registration</h1>
+            </div>
+
+            {% if form.errors %}
+                <ul class="errorlist">
+                    {% for error in form.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <fieldset>
+                    <legend>Account Info</legend>
+                    {{ user_form.as_p }}
+                </fieldset>
+
+                <fieldset>
+                    <legend>Student Profile</legend>
+                    {{ profile_form.as_p }}
+                </fieldset>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn">Register</button>
+                </div>
+            </form>
+
+            <p class="login-link">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+        </div>
+    </div>
+</body>
+</html>

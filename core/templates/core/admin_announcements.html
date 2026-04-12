@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Announcements - CvSU Scholarship Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/admin_announcements.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <span class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            {% if request.user.is_staff %}
+            <div class="sidebar-section admin-section">
+                <h3>Admin Panel</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'admin_scholarships' %}">Manage Scholarships</a></li>
+                    <li><a href="{% url 'admin_applications' %}">Review Applications</a></li>
+                    <li><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+                    <li><a href="{% url 'admin_messages' %}">Review Messages</a></li>
+                    <li><a href="{% url 'admin_announcements' %}">Manage Announcements</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+
+        <div class="main-content">
+            <a href="{% url 'dashboard' %}" class="back-btn">Back to Dashboard</a>
+
+            <div class="header-flex">
+                <div class="page-header">
+                    <h1>Manage Announcements</h1>
+                </div>
+                <a href="{% url 'create_announcement' %}" class="btn-primary">Create New Announcement</a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            {% if announcements %}
+                {% for announcement in announcements %}
+                <div class="announcement-card">
+                    <div class="announcement-content">
+                        <h2>{{ announcement.title }}</h2>
+                        <div class="announcement-body">{{ announcement.body }}</div>
+                        
+                        <div class="announcement-meta">
+                            <div class="meta-item">
+                                <strong>Status</strong>
+                                <span>
+                                    {% if announcement.is_active %}
+                                        <span class="status-pill active">Active</span>
+                                    {% else %}
+                                        <span class="status-pill inactive">Inactive</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="meta-item">
+                                <strong>Posted By</strong>
+                                <span>
+                                    {% if announcement.created_by %}
+                                        {{ announcement.created_by.username }}
+                                    {% else %}
+                                        Unknown
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="meta-item">
+                                <strong>Date Posted</strong>
+                                <span>{{ announcement.created_at }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="announcement-actions">
+                        <a href="{% url 'edit_announcement' announcement.id %}" class="edit-link">Edit Announcement</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>No announcements created yet. Click the button above to post your first update.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

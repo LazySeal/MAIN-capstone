@@ -1,0 +1,184 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ scholarship.title }} - CvSU Scholarship Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/scholarship_detail.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <span class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            {% if not request.user.is_staff %}
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <div class="sidebar-section admin-section">
+                <h3>Admin Panel</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'admin_scholarships' %}">Manage Scholarships</a></li>
+                    <li><a href="{% url 'admin_applications' %}">Review Applications</a></li>
+                    <li><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+                    <li><a href="{% url 'admin_messages' %}">Review Messages</a></li>
+                    <li><a href="{% url 'admin_announcements' %}">Manage Announcements</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+
+        <div class="main-content">
+            <a href="{% url 'scholarship_list' %}" class="back-btn">Back to Scholarships</a>
+
+            <div class="page-header">
+                <h1>{{ scholarship.title }}</h1>
+            </div>
+
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Scholarship Details</h2>
+                        <span class="status-badge {% if scholarship.is_open %}open{% else %}closed{% endif %}">
+                            {% if scholarship.is_open %}Open{% else %}Closed{% endif %}
+                        </span>
+                    </div>
+                    <div class="details-section">
+                        <div class="description-area">
+                            <strong>Description</strong>
+                            <p>{{ scholarship.description }}</p>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <strong>Minimum GPA</strong>
+                                <span>{{ scholarship.min_gpa }}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Application Deadline</strong>
+                                <span>{{ scholarship.deadline|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Requirements</h2>
+                    </div>
+                    {% if requirements %}
+                    <ul class="requirements-list">
+                        {% for requirement in requirements %}
+                            <li class="{% if requirement.id in uploaded_requirement_ids %}uploaded{% endif %}">
+                                <div class="requirement-main">
+                                    <span class="requirement-dot"></span>
+                                    <span>{{ requirement.name }}</span>
+                                </div>
+                                {% if application %}
+                                    <span class="requirement-status {% if requirement.id in uploaded_requirement_ids %}uploaded{% else %}pending{% endif %}">
+                                        {% if requirement.id in uploaded_requirement_ids %}Uploaded{% else %}Pending{% endif %}
+                                    </span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="empty-text">No requirements specified for this scholarship.</p>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Application Action</h2>
+                    </div>
+                    <div class="action-section">
+                        {% if request.user.is_staff %}
+                            <div class="info-notice">
+                                <p class="action-text">Admin accounts can manage this scholarship, but student applications are submitted from student accounts only.</p>
+                            </div>
+                        {% elif application %}
+                            <div class="application-summary">
+                                <div class="summary-row">
+                                    <strong>Application Status</strong>
+                                    <span>{{ application.status }}</span>
+                                </div>
+                                <div class="summary-row">
+                                    <strong>Submitted</strong>
+                                    <span>{{ application.applied_at|date:"M d, Y" }}</span>
+                                </div>
+                                <div class="summary-row">
+                                    <strong>Requirements Uploaded</strong>
+                                    <span>{{ application.uploaded_requirements_count }} / {{ application.total_requirements }}</span>
+                                </div>
+                            </div>
+
+                            {% if application.is_complete %}
+                                <p class="action-text">Your application already includes all required documents. You can still review the uploaded files anytime.</p>
+                            {% else %}
+                                <p class="action-text">Your application is already submitted. Continue uploading the remaining requirements to complete it.</p>
+                            {% endif %}
+
+                            <div class="action-buttons">
+                                <a href="{% url 'upload_documents' application.id %}" class="apply-btn action-link">
+                                    Upload / Update Requirements
+                                </a>
+                                <a href="{% url 'application_documents' application.id %}" class="secondary-btn action-link">
+                                    View Uploaded Documents
+                                </a>
+                            </div>
+                        {% elif scholarship.is_open %}
+                            <p class="action-text">Ready to apply? Submit your application first, then upload the required documents on the next page.</p>
+                            <form method="post" action="{% url 'apply_scholarship' scholarship.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="apply-btn">Apply and Upload Requirements</button>
+                            </form>
+                        {% else %}
+                            <div class="closed-notice">
+                                <p class="closed-text">This scholarship is closed. Applications are no longer being accepted.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

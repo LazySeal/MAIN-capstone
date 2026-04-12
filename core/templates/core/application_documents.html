@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Documents - CvSU Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/application_documents.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <a href="{% url 'home' %}" class="logo-link">
+                    <img src="{% static 'logo/logo.png' %}" alt="CvSU Logo" class="nav-logo">
+                    <div class="brand-text">
+                        <h2 style="font-family: 'DM Serif Display', serif; font-size: 22px; color: #1b5e20; margin: 0; line-height: 1;">CvSU</h2>
+                        <span style="font-size: 11px; color: #d4af37; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: block;">Scholarship Portal</span>
+                    </div>
+                </a>
+            </div>
+            <div style="font-size: 13px;">Logged in as <strong>{{ request.user.username }}</strong></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}" class="active">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <a href="{% url 'my_applications' %}" style="font-size: 13px; color: var(--cvsu-dark-green); text-decoration: none; font-weight: 600;">← Back to My Applications</a>
+                <h1 class="page-title">Application Documents</h1>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <a href="{% url 'upload_documents' application.id %}" class="btn-view">Upload or Update Requirements â†’</a>
+            </div>
+
+            <div class="info-banner">
+                <div>
+                    <span style="font-size: 12px; color: var(--text-light); font-weight: 600; text-transform: uppercase;">Scholarship Program</span>
+                    <h2 style="font-size: 20px; color: var(--text-dark);">{{ application.scholarship.title }}</h2>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 12px; color: var(--text-light); font-weight: 600; text-transform: uppercase; display: block; margin-bottom: 4px;">Status</span>
+                    <span class="status-pill">{{ application.status }}</span>
+                </div>
+            </div>
+
+            <div class="document-grid">
+                {% if documents %}
+                    {% for document in documents %}
+                    <div class="document-card">
+                        <div class="file-icon">📄</div>
+                        <div class="file-info">
+                            <span class="requirement-name">{{ document.requirement.name }}</span>
+                            <a href="{{ document.file.url }}" target="_blank" class="btn-view">View Document →</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>No documents have been uploaded for this application yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

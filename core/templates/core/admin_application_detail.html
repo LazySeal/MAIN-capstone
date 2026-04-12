@@ -1,0 +1,231 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Application - CvSU Scholarship Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/admin_application_detail.css' %}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <span class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            {% if not request.user.is_staff %}
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <div class="sidebar-section admin-section">
+                <h3>Admin Panel</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'admin_scholarships' %}">Manage Scholarships</a></li>
+                    <li><a href="{% url 'admin_applications' %}">Review Applications</a></li>
+                    <li><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+                    <li><a href="{% url 'admin_messages' %}">Review Messages</a></li>
+                    <li><a href="{% url 'admin_announcements' %}">Manage Announcements</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+
+        <div class="main-content">
+            <a href="{% url 'admin_applications' %}" class="back-btn">Back to All Applications</a>
+
+            <div class="page-header">
+                <h1>Review Application</h1>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+
+            <div class="content-grid">
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Student Information</h2>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Username</strong>
+                            <span>{{ application.student.user.username }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Student Number</strong>
+                            <span>{{ application.student.student_number }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Course</strong>
+                            <span>{{ application.student.course }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Year Level</strong>
+                            <span>{{ application.student.year_level }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>GPA</strong>
+                            <span>{{ application.student.gpa }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Contact Number</strong>
+                            <span>{{ application.student.contact_number }}</span>
+                        </div>
+                        <div class="info-item full">
+                            <strong>Address</strong>
+                            <span>{{ application.student.address }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Scholarship Information</h2>
+                        <span class="status-badge {{ application.status|lower }}">{{ application.status }}</span>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item full">
+                            <strong>Scholarship</strong>
+                            <span>{{ application.scholarship.title }}</span>
+                        </div>
+                        <div class="info-item full">
+                            <strong>Description</strong>
+                            <span>{{ application.scholarship.description }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Date Applied</strong>
+                            <span>{{ application.applied_at }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Documents</strong>
+                            <span>{{ application.uploaded_requirements_count }} / {{ application.total_requirements }}</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-size:11px; font-weight:700; color:var(--text-light); text-transform:uppercase; letter-spacing:0.5px;">Document Completeness</span>
+                            <span class="doc-status-chip {% if application.is_complete %}complete{% else %}incomplete{% endif %}">
+                                {% if application.is_complete %}Complete{% else %}Incomplete{% endif %}
+                            </span>
+                        </div>
+                        <div class="docs-bar-track">
+                            <div class="docs-bar-fill {% if not application.is_complete %}incomplete{% endif %}"
+                                 style="width: {{ application.doc_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    {% if not application.is_complete %}
+                    <ul class="missing-list">
+                        {% for requirement in application.missing_requirements %}
+                        <li>{{ requirement.name }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Uploaded Documents</h2>
+                        {% if documents %}
+                        <a href="{% url 'download_application_documents' application.id %}" class="download-all-btn">Download All</a>
+                        {% endif %}
+                    </div>
+                    {% if documents %}
+                    <ul class="documents-list">
+                        {% for document in documents %}
+                        <li>
+                            <span class="doc-name">{{ document.requirement.name }}</span>
+                            <a href="{{ document.file.url }}" target="_blank" class="open-file-btn">Open File</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="empty-text">No documents uploaded yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Status History</h2>
+                    </div>
+                    {% if history %}
+                    <ul class="history-list">
+                        {% for item in history %}
+                        <li class="history-item">
+                            <div class="history-dot"></div>
+                            <div class="history-info">
+                                <div class="history-change">
+                                    {{ item.old_status }}
+                                    <span class="history-arrow">→</span>
+                                    {{ item.new_status }}
+                                </div>
+                                <div class="history-meta">
+                                    {{ item.changed_at }} &mdash;
+                                    {% if item.changed_by %}{{ item.changed_by.username }}{% else %}Unknown User{% endif %}
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="empty-text">No status changes recorded yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="card card-full">
+                    <div class="card-header">
+                        <h2>Update Status</h2>
+                    </div>
+                    <form method="post" action="{% url 'update_application_status' application.id %}" class="update-form">
+                        {% csrf_token %}
+                        <select name="status">
+                            {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="update-btn">Update Status</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Requirements - CvSU Scholarship Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/upload_documents.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <span class="welcome-text">Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}" class="active">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <a href="{% url 'scholarship_detail' application.scholarship.id %}" class="back-btn">Back to Scholarship Details</a>
+
+            <div class="page-header">
+                <h1>Upload Requirements</h1>
+                <p>Submit the required documents for <strong>{{ application.scholarship.title }}</strong>.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="info-banner">
+                <div class="info-group">
+                    <span class="info-label">Application Status</span>
+                    <span class="status-pill">{{ application.status }}</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Documents Uploaded</span>
+                    <span class="info-value">{{ application.uploaded_requirements_count }} / {{ application.total_requirements }}</span>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">Date Applied</span>
+                    <span class="info-value">{{ application.applied_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="upload-form">
+                {% csrf_token %}
+
+                {% if requirement_rows %}
+                    <div class="requirements-grid">
+                        {% for row in requirement_rows %}
+                        <section class="requirement-card">
+                            <div class="requirement-header">
+                                <div>
+                                    <h2>{{ row.requirement.name }}</h2>
+                                    <p>Upload the document that matches this requirement.</p>
+                                </div>
+                                <span class="requirement-pill {% if row.document %}uploaded{% else %}pending{% endif %}">
+                                    {% if row.document %}Uploaded{% else %}Pending{% endif %}
+                                </span>
+                            </div>
+
+                            {% if row.document %}
+                            <div class="current-file">
+                                <span class="info-label">Current File</span>
+                                <a href="{{ row.document.file.url }}" target="_blank" class="file-link">
+                                    View uploaded document
+                                </a>
+                            </div>
+                            {% endif %}
+
+                            <label class="upload-label" for="requirement_{{ row.requirement.id }}">
+                                {% if row.document %}Replace File{% else %}Choose File{% endif %}
+                            </label>
+                            <input
+                                id="requirement_{{ row.requirement.id }}"
+                                type="file"
+                                name="requirement_{{ row.requirement.id }}"
+                                class="file-input"
+                            >
+                        </section>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Save Documents</button>
+                        <a href="{% url 'application_documents' application.id %}" class="btn-secondary">View Uploaded Documents</a>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <h3>No requirements found</h3>
+                        <p>This scholarship does not have any required documents yet.</p>
+                    </div>
+                {% endif %}
+            </form>
+        </main>
+    </div>
+</body>
+</html>

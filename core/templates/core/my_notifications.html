@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - CvSU Scholarship Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/my_notifications.css' %}">
+</head>
+<body>
+
+     <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand"><h2>CvSU Scholarship Portal</h2></div>
+            <div class="user-nav">
+                <span>Welcome, <strong>{{ request.user.username }}</strong></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}" class="active">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <a href="{% url 'dashboard' %}" class="breadcrumb">Back to Dashboard</a>
+            <h1 class="page-title">Notifications</h1>
+
+            <div class="notification-list">
+                {% if notifications %}
+                    {% for notification in notifications %}
+                    <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+                        <div class="notif-icon">
+                            {% if not notification.is_read %}
+                                
+                            {% else %}
+                                
+                            {% endif %}
+                        </div>
+                        <div class="notif-content">
+                            <div class="notif-header">
+                                <h2 class="notif-title">
+                                    {% if not notification.is_read %}<span class="unread-dot"></span>{% endif %}
+                                    {{ notification.title }}
+                                </h2>
+                                <span class="notif-time">{{ notification.created_at|date:"M d, Y • h:i A" }}</span>
+                            </div>
+                            <p class="notif-msg">{{ notification.message }}</p>
+                            
+                            {% if not notification.is_read %}
+                            <form method="post" action="{% url 'mark_notification_as_read' notification.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="mark-read-btn">Mark as read</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>There are no new notifications at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

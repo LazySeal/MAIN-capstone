@@ -1,0 +1,375 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CvSU Scholarship Portal</title>
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+</head>
+<body>
+    <form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toast-icon"></span>
+        <div class="toast-body">
+            <span class="toast-title" id="toast-title"></span>
+            <span class="toast-msg" id="toast-msg"></span>
+        </div>
+        <button class="toast-close" onclick="hideToast()">✕</button>
+    </div>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h2>CvSU Scholarship Portal</h2>
+            </div>
+            <div class="navbar-menu">
+                <button class="hamburger-btn" id="hamburger-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Main Menu</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'scholarship_list' %}">View Scholarships</a></li>
+                    <li><a href="{% url 'announcements_list' %}">Announcements</a></li>
+                </ul>
+            </div>
+            {% if profile %}
+            <div class="sidebar-section">
+                <h3>My Activities</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'my_applications' %}">My Applications</a></li>
+                    <li><a href="{% url 'my_notifications' %}">Notifications</a></li>
+                    <li><a href="{% url 'my_messages' %}">My Inquiries</a></li>
+                    <li><a href="{% url 'submit_message' %}">Submit Inquiry</a></li>
+                    <li><a href="{% url 'recommended_scholarships' %}">Recommended</a></li>
+                </ul>
+            </div>
+            {% endif %}
+            {% if request.user.is_staff %}
+            <div class="sidebar-section admin-section">
+                <h3>Admin Panel</h3>
+                <ul class="menu-list">
+                    <li><a href="{% url 'admin_scholarships' %}">Manage Scholarships</a></li>
+                    <li><a href="{% url 'admin_applications' %}">Review Applications</a></li>
+                    <li><a href="{% url 'reports_dashboard' %}">Reports</a></li>
+                    <li><a href="{% url 'admin_messages' %}">Review Messages</a></li>
+                    <li><a href="{% url 'admin_announcements' %}">Manage Announcements</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </aside>
+        <div class="main-content">
+
+            {# Django messages are now shown as toast notifications #}
+
+            <div class="dashboard-header">
+                <h1>Dashboard</h1>
+                <p class="date-time" id="current-date"></p>
+            </div>
+
+            {% if profile %}
+            <section class="profile-header">
+                <div class="profile-banner">
+                    <div class="profile-banner-gradient"></div>
+                    <button class="edit-profile-btn" onclick="openEditModal()">Edit Profile</button>
+                </div>
+                <div class="profile-main">
+                    <div class="profile-avatar">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" class="avatar-image" id="avatar-img">
+                        {% else %}
+                            <div class="avatar-circle" id="avatar-initials">{{ request.user.username|first|upper }}</div>
+                        {% endif %}
+                        <div class="upload-overlay" id="upload-overlay"></div>
+                        <label class="avatar-upload" for="profile-pic-input" title="Change profile picture">📷</label>
+                        <input type="file" id="profile-pic-input" accept="image/jpeg,image/png,image/gif,image/webp" style="display:none;">
+                    </div>
+                    <div class="profile-info">
+                        <h1>{{ request.user.get_full_name|default:request.user.username }}</h1>
+                        <p class="student-id">Student ID: {{ profile.student_number }}</p>
+                        <p class="course-info">{{ profile.course }} • Year {{ profile.year_level }}</p>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-value">{{ profile.gpa }}</span>
+                            <span class="stat-label">GPA</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div class="profile-grid-2col">
+                <section class="card">
+                    <div class="card-header"><h2>Academic Information</h2></div>
+                    <div class="profile-details">
+                        <div class="detail-row"><label>Course</label><p>{{ profile.course }}</p></div>
+                        <div class="detail-row"><label>Year Level</label><p>{{ profile.year_level }}</p></div>
+                        <div class="detail-row"><label>Student Number</label><p>{{ profile.student_number }}</p></div>
+                        <div class="detail-row"><label>GPA</label><p>{{ profile.gpa }}</p></div>
+                    </div>
+                </section>
+                <section class="card">
+                    <div class="card-header"><h2>Contact Information</h2></div>
+                    <div class="profile-details">
+                        <div class="detail-row"><label>Email</label><p>{{ request.user.email }}</p></div>
+                        <div class="detail-row"><label>Phone Number</label><p>{{ profile.contact_number }}</p></div>
+                        <div class="detail-row"><label>Address</label><p>{{ profile.address }}</p></div>
+                    </div>
+                </section>
+            </div>
+            <div id="editModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Edit Profile</h2>
+                        <button class="modal-close" onclick="closeEditModal()" title="Close">&times;</button>
+                    </div>
+                    <form method="POST" action="{% url 'edit_profile' %}" class="edit-form">
+                        {% csrf_token %}
+
+                        <span class="form-section-label">Personal Information</span>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label>First Name</label>
+                                <input type="text" name="first_name" value="{{ request.user.first_name }}" placeholder="First name" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Last Name</label>
+                                <input type="text" name="last_name" value="{{ request.user.last_name }}" placeholder="Last name" required>
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="form-field">
+                                <label>Email</label>
+                                <input type="email" name="email" value="{{ request.user.email }}" placeholder="Email address" required>
+                            </div>
+                        </div>
+
+                        <span class="form-section-label">Academic Information</span>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label>Course</label>
+                                <input type="text" name="course" value="{{ profile.course }}" placeholder="e.g. BSCS" required>
+                            </div>
+                            <div class="form-field">
+                                <label>Year Level</label>
+                                <input type="number" name="year_level" value="{{ profile.year_level }}" placeholder="e.g. 3" min="1" max="6" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label>Student Number</label>
+                                <input type="text" name="student_number" value="{{ profile.student_number }}" placeholder="e.g. 2021-00001" required>
+                            </div>
+                            <div class="form-field">
+                                <label>GPA</label>
+                                <input type="number" name="gpa" value="{{ profile.gpa }}" placeholder="e.g. 1.75" step="0.01" min="1" max="5" required>
+                            </div>
+                        </div>
+
+                        <span class="form-section-label">Contact Information</span>
+                        <div class="form-row single">
+                            <div class="form-field">
+                                <label>Phone Number</label>
+                                <input type="tel" name="contact_number" value="{{ profile.contact_number }}" placeholder="e.g. 09XX XXX XXXX" required>
+                            </div>
+                        </div>
+                        <div class="form-row single">
+                            <div class="form-field">
+                                <label>Address</label>
+                                <input type="text" name="address" value="{{ profile.address }}" placeholder="Complete address" required>
+                            </div>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                            <button type="submit" class="btn-save">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% else %}
+            <section class="card">
+                <div class="alert alert-warning">
+                    No student profile is linked to this account. Please contact support.
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="quick-access">
+                <h2>Quick Access</h2>
+                <div class="card-grid">
+                    <a href="{% url 'scholarship_list' %}" class="quick-card">
+                        <h3>Scholarships</h3>
+                        <p>View available opportunities</p>
+                    </a>
+                    <a href="{% url 'announcements_list' %}" class="quick-card">
+                        <h3>Announcements</h3>
+                        <p>Latest updates and news</p>
+                    </a>
+                    {% if request.user.is_staff %}
+                    <a href="{% url 'admin_scholarships' %}" class="quick-card">
+                        <h3>Manage Scholarships</h3>
+                        <p>Create and review available programs</p>
+                    </a>
+                    {% endif %}
+                    {% if profile %}
+                    <a href="{% url 'my_applications' %}" class="quick-card">
+                        <h3>Applications</h3>
+                        <p>Track your progress</p>
+                    </a>
+                    <a href="{% url 'recommended_scholarships' %}" class="quick-card">
+                        <h3>Recommended</h3>
+                        <p>Curated for you</p>
+                    </a>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('current-date').textContent =
+            new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+
+        function openEditModal() {
+            document.getElementById('editModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        window.addEventListener('click', e => {
+            const modal = document.getElementById('editModal');
+            if (e.target === modal) closeEditModal();
+        });
+
+        let toastTimer;
+        const TOAST_CONFIG = {
+            success: { icon: '', title: 'Success' },
+            error:   { icon: '', title: 'Error' },
+            warning: { icon: '', title: 'Warning' },
+        };
+
+        function showToast(message, type = 'success', title = '') {
+            if (!message || !message.trim()) {
+                return;
+            }
+            const toast = document.getElementById('toast');
+            const cfg = TOAST_CONFIG[type] || TOAST_CONFIG.success;
+            document.getElementById('toast-icon').textContent  = cfg.icon;
+            document.getElementById('toast-title').textContent = title || cfg.title;
+            document.getElementById('toast-msg').textContent   = message;
+            toast.className = `toast ${type} show`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast').className = 'toast';
+        }
+
+        function normalizeToastType(tags = '') {
+            if (tags.includes('error')) return 'error';
+            if (tags.includes('warning')) return 'warning';
+            return 'success';
+        }
+
+        const pendingToasts = [
+            {% if messages %}
+                {% for message in messages %}
+                    {
+                        message: "{{ message|escapejs }}",
+                        type: normalizeToastType("{{ message.tags|default:''|escapejs }}"),
+                    },
+                {% endfor %}
+            {% endif %}
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            pendingToasts.forEach((toast, index) => {
+                window.setTimeout(() => {
+                    showToast(toast.message, toast.type);
+                }, index * 4200);
+            });
+        });
+
+        function getCsrfToken() {
+            return document.querySelector('#csrf-form [name=csrfmiddlewaretoken]').value;
+        }
+
+        document.getElementById('profile-pic-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                showToast('Only JPEG, PNG, GIF, and WebP images are allowed.', 'error');
+                this.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Image must be less than 5MB.', 'error');
+                this.value = '';
+                return;
+            }
+
+            document.getElementById('upload-overlay').classList.add('visible');
+
+            const formData = new FormData();
+            formData.append('profile_picture', file);
+            formData.append('csrfmiddlewaretoken', getCsrfToken());
+
+            fetch('{% url "upload_profile_picture" %}', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': getCsrfToken() }
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('upload-overlay').classList.remove('visible');
+                if (data.success) {
+                    showToast('Profile picture updated!', 'success');
+                    const avatarArea = document.querySelector('.profile-avatar');
+                    const existing = avatarArea.querySelector('.avatar-image, .avatar-circle');
+                    if (existing) existing.remove();
+                    const img = document.createElement('img');
+                    img.src = data.image_url + '?t=' + Date.now();
+                    img.alt = 'Profile Picture';
+                    img.className = 'avatar-image';
+                    avatarArea.insertBefore(img, avatarArea.firstChild);
+                } else {
+                    showToast(data.message || 'Upload failed.', 'error');
+                }
+                this.value = '';
+            })
+            .catch(() => {
+                document.getElementById('upload-overlay').classList.remove('visible');
+                showToast('Network error. Please try again.', 'error');
+                this.value = '';
+            });
+        });
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebar-overlay').classList.toggle('active');
+            document.body.style.overflow = document.getElementById('sidebar').classList.contains('open') ? 'hidden' : 'auto';
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebar-overlay').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>
