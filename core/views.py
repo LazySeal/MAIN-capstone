@@ -10,8 +10,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from datetime import timedelta
+<<<<<<< HEAD
 from .forms import StudentRegisterForm, StudentProfileForm, UploadedDocumentForm, StudentMessage, StudentMessageForm, AdminMessageResponseForm, AnnouncementForm, ScholarshipForm
 from .models import Notification, StudentProfile, Scholarship, Requirement, Application, UploadedDocument, ApplicationStatusHistory, StudentMessage, Announcement
+=======
+from .forms import StudentRegisterForm, StudentProfileForm, UploadedDocumentForm, StudentMessage, StudentMessageForm, AdminMessageResponseForm, AnnouncementForm
+from .models import Notification, StudentProfile, Scholarship, Application, UploadedDocument, ApplicationStatusHistory, StudentMessage, Announcement
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 import zipfile
 from django.http import HttpResponse
 
@@ -198,6 +203,7 @@ def scholarship_list(request):
 @login_required
 def scholarship_detail(request, scholarship_id):
     scholarship = get_object_or_404(Scholarship, id=scholarship_id)
+<<<<<<< HEAD
     profile = StudentProfile.objects.filter(user=request.user).first()
     application = None
     uploaded_requirement_ids = set()
@@ -218,6 +224,10 @@ def scholarship_detail(request, scholarship_id):
         'requirements': requirements,
         'application': application,
         'uploaded_requirement_ids': uploaded_requirement_ids,
+=======
+    return render(request, 'core/scholarship_detail.html', {
+        'scholarship': scholarship
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
     })
 
 @login_required
@@ -242,25 +252,39 @@ def apply_scholarship(request, scholarship_id):
     ).first()
 
     if existing_application:
+<<<<<<< HEAD
         messages.warning(request, 'You already applied to this scholarship. Continue uploading your requirements below.')
         return redirect('upload_documents', application_id=existing_application.id)
+=======
+        messages.warning(request, 'You have already applied to this scholarship.')
+        return redirect('scholarship_detail', scholarship_id=scholarship.id)
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 
     if profile.gpa > scholarship.min_gpa:
         messages.error(request, 'You are not eligible because your GPA does not meet the scholarship requirement.')
         return redirect('scholarship_detail', scholarship_id=scholarship.id)
 
+<<<<<<< HEAD
     application = Application.objects.create(
+=======
+    Application.objects.create(
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
         student=profile,
         scholarship=scholarship,
         status='Pending'
     )
 
+<<<<<<< HEAD
     if scholarship.requirements.exists():
         messages.success(request, 'Application submitted successfully. Please upload your required documents to complete it.')
         return redirect('upload_documents', application_id=application.id)
 
     messages.success(request, 'Your application has been submitted successfully.')
     return redirect('my_applications')
+=======
+    messages.success(request, 'Your application has been submitted successfully.')
+    return redirect('dashboard')
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 
 
 @login_required
@@ -277,24 +301,36 @@ def upload_documents(request, application_id):
     profile = get_object_or_404(StudentProfile, user=request.user)
     application = get_object_or_404(Application, id=application_id, student=profile)
 
+<<<<<<< HEAD
     requirements = list(application.scholarship.requirements.all())
 
     if request.method == 'POST':
         uploaded_any = False
 
+=======
+    requirements = application.scholarship.requirements.all()
+
+    if request.method == 'POST':
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
         for requirement in requirements:
             file = request.FILES.get(f'requirement_{requirement.id}')
 
             if file:
+<<<<<<< HEAD
                 uploaded_any = True
+=======
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
                 existing_document = UploadedDocument.objects.filter(
                     application=application,
                     requirement=requirement
                 ).first()
 
                 if existing_document:
+<<<<<<< HEAD
                     if existing_document.file and os.path.isfile(existing_document.file.path):
                         os.remove(existing_document.file.path)
+=======
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
                     existing_document.file = file
                     existing_document.save()
                 else:
@@ -304,6 +340,7 @@ def upload_documents(request, application_id):
                         file=file
                     )
 
+<<<<<<< HEAD
         if not uploaded_any:
             messages.warning(request, 'Choose at least one file before clicking save.')
             return redirect('upload_documents', application_id=application.id)
@@ -314,6 +351,10 @@ def upload_documents(request, application_id):
             messages.success(request, 'Documents saved. Upload the remaining requirements to complete your application.')
 
         return redirect('upload_documents', application_id=application.id)
+=======
+        messages.success(request, 'Documents uploaded successfully.')
+        return redirect('my_applications')
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 
     uploaded_documents = UploadedDocument.objects.filter(application=application)
 
@@ -321,6 +362,7 @@ def upload_documents(request, application_id):
     for doc in uploaded_documents:
         uploaded_map[doc.requirement_id] = doc
 
+<<<<<<< HEAD
     requirement_rows = [
         {
             'requirement': requirement,
@@ -333,6 +375,11 @@ def upload_documents(request, application_id):
         'application': application,
         'requirements': requirements,
         'requirement_rows': requirement_rows,
+=======
+    return render(request, 'core/upload_documents.html', {
+        'application': application,
+        'requirements': requirements,
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
         'uploaded_map': uploaded_map,
     })
 
@@ -383,6 +430,14 @@ def admin_applications(request):
         applications = [app for app in applications if not app.is_complete()]
     else:
         applications = list(applications)
+<<<<<<< HEAD
+=======
+    
+    for app in applications:
+        total = app.total_requirements
+        uploaded = app.uploaded_requirements_count
+        app.doc_pct = int((uploaded / total) * 100) if total else 0
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 
 
     scholarships = Scholarship.objects.all().order_by('title')
@@ -403,7 +458,14 @@ def admin_application_detail(request, application_id):
         Application.objects.select_related('student__user', 'scholarship'),
         id=application_id
 )
+<<<<<<< HEAD
 
+=======
+    total = application.total_requirements
+    uploaded = application.uploaded_requirements_count
+    application.doc_pct = int((uploaded / total) * 100) if total else 0
+    
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
     documents = UploadedDocument.objects.filter(application=application)
     history = application.status_history.select_related('changed_by').order_by('-changed_at')
 
@@ -737,6 +799,7 @@ def admin_announcements(request):
 
 
 @admin_required
+<<<<<<< HEAD
 def admin_scholarships(request):
     scholarships = list(
         Scholarship.objects.prefetch_related('requirements').order_by('deadline', 'title')
@@ -773,6 +836,8 @@ def create_scholarship(request):
 
 
 @admin_required
+=======
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 def create_announcement(request):
     if request.method == 'POST':
         form = AnnouncementForm(request.POST)
@@ -820,4 +885,8 @@ def download_application_documents(request, application_id):
         for document in documents:
             zf.write(document.file.path, document.requirement.name + '_' + document.file.name.split('/')[-1])
 
+<<<<<<< HEAD
     return response
+=======
+    return response
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37

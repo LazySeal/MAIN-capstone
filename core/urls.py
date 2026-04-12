@@ -44,8 +44,11 @@ urlpatterns = [
     path('admin-applications/<int:application_id>/', views.admin_application_detail, name='admin_application_detail'),
     path('admin-applications/<int:application_id>/update-status/', views.update_application_status, name='update_application_status'),
     path('admin-applications/<int:application_id>/download-documents/', views.download_application_documents, name='download_application_documents'),
+<<<<<<< HEAD
     path('admin-scholarships/', views.admin_scholarships, name='admin_scholarships'),
     path('admin-scholarships/create/', views.create_scholarship, name='create_scholarship'),
+=======
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 
     # CSV Reports
     path('reports/', views.reports_dashboard, name='reports_dashboard'),

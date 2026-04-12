@@ -2,7 +2,11 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from .models import StudentProfile
+<<<<<<< HEAD
 from .models import UploadedDocument, StudentMessage, Announcement, Scholarship
+=======
+from .models import UploadedDocument, StudentMessage, Announcement
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 from django.contrib.auth.forms import AuthenticationForm
 
 
@@ -51,6 +55,7 @@ class AnnouncementForm(forms.ModelForm):
         model = Announcement
         fields = ['title', 'body', 'is_active']
 
+<<<<<<< HEAD
 
 class ScholarshipForm(forms.ModelForm):
     requirements = forms.CharField(
@@ -99,6 +104,8 @@ class ScholarshipForm(forms.ModelForm):
         return requirement_names
 
 
+=======
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 class CustomAuthenticationForm(AuthenticationForm):
     """Login form with Remember Me - matches existing login.html styling"""
     

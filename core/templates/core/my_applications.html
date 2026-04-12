@@ -5,7 +5,146 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Applications - CvSU Scholarship Portal</title>
+<<<<<<< HEAD
     <link rel="stylesheet" href="{% static 'core/css/my_applications.css' %}">
+=======
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cvsu-dark-green: #1b5e20;
+            --cvsu-light-green: #2e7d32;
+            --cvsu-gold: #d4af37;
+            --soft-bg: #f5f7fa;
+            --white: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #525252;
+            --border-light: #e0e0e0;
+            --success-color: #10b981;
+            --warning-yellow: #f59e0b;
+            --shadow-sm: 0 2px 8px rgba(27, 94, 32, 0.08);
+            --shadow-md: 0 8px 24px rgba(27, 94, 32, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--soft-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: #ffffff;
+            border-bottom: 3px solid var(--cvsu-dark-green);
+            padding: 12px 32px; z-index: 1000;
+        }
+        
+        .navbar-container { display: flex; justify-content: space-between; align-items: center; }
+        .navbar-brand h2 {
+            font-family: 'DM Serif Display', serif; font-size: 24px;
+            color: var(--cvsu-dark-green);
+        }
+        .user-nav { display: flex; align-items: center; gap: 20px; font-size: 13px; }
+        .logout-btn {
+            padding: 6px 18px; background: transparent; border: 1px solid var(--cvsu-dark-green);
+            color: var(--cvsu-dark-green); border-radius: 8px; font-weight: 600; cursor: pointer;
+            transition: 0.3s;
+        }
+        .logout-btn:hover { background: var(--cvsu-dark-green); color: white; }
+
+        /* Sidebar & Layout Wrapper */
+        .dashboard-wrapper { display: flex; margin-top: 60px; min-height: calc(100vh - 60px); }
+
+        .sidebar {
+            width: 260px; background: white; border-right: 1px solid var(--border-light);
+            padding: 30px 0; position: fixed; left: 0; top: 60px; height: calc(100vh - 60px);
+        }
+
+        .sidebar-section { margin-bottom: 25px; padding: 0 25px; }
+        .sidebar-section h3 {
+            font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase;
+            letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+        }
+        .sidebar-section h3::before {
+            content: ''; display: inline-block; width: 3px; height: 14px;
+            background: var(--cvsu-gold); border-radius: 2px;
+        }
+
+        .menu-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .menu-list a {
+            display: block; padding: 10px 14px; text-decoration: none; color: var(--text-light);
+            font-size: 14px; font-weight: 500; border-radius: 8px; transition: 0.2s;
+        }
+        .menu-list a:hover, .menu-list a.active {
+            background: rgba(27, 94, 32, 0.05); color: var(--cvsu-dark-green); font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1; margin-left: 260px; padding: 30px 40px;
+        }
+
+        .breadcrumb { font-size: 13px; color: var(--cvsu-dark-green); font-weight: 600; text-decoration: none; margin-bottom: 20px; display: block; }
+        .breadcrumb:hover { text-decoration: underline; }
+
+        .page-title {
+            font-family: 'DM Serif Display', serif; font-size: 34px;
+            color: var(--cvsu-dark-green); margin-bottom: 30px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: white; border-radius: 12px; padding: 15px 25px; margin-bottom: 30px;
+            border: 1px solid var(--border-light); border-left: 4px solid var(--cvsu-dark-green);
+            display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow-sm);
+        }
+        .stats-count {
+            background: var(--cvsu-gold); color: white; width: 35px; height: 35px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 14px;
+        }
+
+        /* Application Cards Grid */
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 25px; }
+
+        .app-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            border: 1px solid var(--border-light); border-top: 4px solid var(--cvsu-dark-green);
+            box-shadow: var(--shadow-sm); transition: 0.3s; display: flex; flex-direction: column;
+        }
+        .app-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+        .card-body { padding: 25px; flex-grow: 1; }
+        .card-header-flex { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .scholarship-name { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text-dark); line-height: 1.2; }
+        
+        .status-pill {
+            padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase;
+            border: 1px solid;
+        }
+        .status-pending { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+        .status-open { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+
+        .info-row {
+            background: #f8fafc; padding: 12px 20px; border-radius: 10px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+        }
+        .info-label { color: var(--text-light); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+        .info-value { font-weight: 700; color: var(--text-dark); }
+
+        .btn-action {
+            width: 100%; padding: 14px; background: var(--cvsu-dark-green); color: white;
+            border: none; font-weight: 600; cursor: pointer;
+            text-decoration: none; display: block; text-align: center; font-size: 14px;
+            transition: 0.3s;
+        }
+        .btn-action:hover { background: var(--cvsu-light-green); }
+    </style>
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 </head>
 <body>
 
@@ -49,12 +188,15 @@
 
             <h1 class="page-title">My Scholarship Applications</h1>
 
+<<<<<<< HEAD
             {% if messages %}
                 {% for message in messages %}
                 <div class="flash-message">{{ message }}</div>
                 {% endfor %}
             {% endif %}
 
+=======
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
             <div class="stats-bar">
                 <strong>Total Submitted Applications</strong>
                 <div class="stats-count">{{ applications|length }}</div>
@@ -84,7 +226,11 @@
 
                             {% if application.missing_requirements %}
                             <div style="margin-top: 15px; padding: 10px; background: #fff1f2; border-radius: 8px; font-size: 12px; color: #be123c;">
+<<<<<<< HEAD
                                 <strong>Missing Requirements:</strong><br>
+=======
+                                <strong>⚠️ Missing Requirements:</strong><br>
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
                                 {% for req in application.missing_requirements %}
                                     • {{ req.name }}{% if not forloop.last %}<br>{% endif %}
                                 {% endfor %}
@@ -92,6 +238,7 @@
                             {% endif %}
                         </div>
                         <a href="{% url 'upload_documents' application.id %}" class="btn-action">
+<<<<<<< HEAD
                             {% if application.is_complete %}
                                 Manage Documents
                             {% else %}
@@ -100,6 +247,9 @@
                         </a>
                         <a href="{% url 'scholarship_detail' application.scholarship.id %}" class="btn-action btn-secondary">
                             View Full Details
+=======
+                            Manage Application
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
                         </a>
                     </div>
                     {% endfor %}
@@ -114,4 +264,8 @@
     </div>
 
 </body>
+<<<<<<< HEAD
 </html>
+=======
+</html>
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37

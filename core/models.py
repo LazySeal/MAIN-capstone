@@ -93,7 +93,13 @@ class Application(models.Model):
 
     def __str__(self):
         return f"{self.student.user.username} - {self.scholarship.title}"
+<<<<<<< HEAD
 
+=======
+    
+    def total_requirements(self):
+        return self.scholarship.requirements.count()
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
     @property
     def total_requirements(self):
         return self.scholarship.requirements.count()
@@ -119,6 +125,16 @@ class Application(models.Model):
         required = self.scholarship.requirements.all()
         uploaded_ids = set(self.documents.values_list('requirement_id', flat=True))
         return [req for req in required if req.id not in uploaded_ids]
+<<<<<<< HEAD
+=======
+    
+    def doc_pct(self):
+        total = self.total_requirements()
+        uploaded = self.uploaded_requirements_count()
+        if total > 0:
+            return int((uploaded / total) * 100)
+        return 0
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
 
 class UploadedDocument(models.Model):
     application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name='documents')
@@ -221,3 +237,7 @@ class Announcement(models.Model):
     def __str__(self):
         return self.title
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> fdc5c03f51e1207a1109e86a0257287044781f37
